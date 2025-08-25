@@ -1,44 +1,52 @@
-"use client"
+"use client";
 
-import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Plus, Search, User, LogOut, Menu } from "lucide-react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Plus, Search, User, LogOut, Menu } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+// Removed Badge import as it's no longer needed for unread messages
 
 export function Navigation() {
-  const [user, setUser] = useState<any>(null)
-  const [isOpen, setIsOpen] = useState(false)
-  const router = useRouter()
-  const supabase = createClient()
+  const [_user, setUser] = useState<any>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  // Removed unreadMessageCount state
+  const router = useRouter();
+  const supabase = createClient();
 
   useEffect(() => {
     const getUser = async () => {
       const {
         data: { user },
-      } = await supabase.auth.getUser()
-      setUser(user)
-    }
-    getUser()
-  }, [supabase])
+      } = await supabase.auth.getUser();
+      setUser(user);
+      // Removed call to fetchUnreadMessageCount
+    };
+    getUser();
+  }, [supabase]);
+
+  // Removed fetchUnreadMessageCount function
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut()
-    router.push("/auth/login")
-    setIsOpen(false)
-  }
+    await supabase.auth.signOut();
+    router.push("/");
+    setIsOpen(false);
+  };
 
-  const closeSheet = () => setIsOpen(false)
+  const closeSheet = () => setIsOpen(false);
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <Link href="/feed" className="text-xl font-bold text-blue-600 hover:text-blue-700 transition-colors">
-              VIT Lost & Found
+            <Link
+              href="/feed"
+              className="text-xl font-bold text-blue-600 hover:text-blue-700 transition-colors"
+            >
+              VIT Lost and Found
             </Link>
           </div>
 
@@ -61,7 +69,12 @@ export function Navigation() {
                 Profile
               </Button>
             </Link>
-            <Button variant="ghost" size="sm" onClick={handleSignOut} className="hover:bg-red-50 hover:text-red-600">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="hover:bg-red-50 hover:text-red-600"
+            >
               <LogOut className="h-4 w-4 mr-2" />
               Sign Out
             </Button>
@@ -77,7 +90,10 @@ export function Navigation() {
               <SheetContent side="right" className="w-64">
                 <div className="flex flex-col space-y-4 mt-8">
                   <Link href="/feed" onClick={closeSheet}>
-                    <Button variant="ghost" className="w-full justify-start hover:bg-blue-50">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start hover:bg-blue-50"
+                    >
                       <Search className="h-4 w-4 mr-3" />
                       Feed
                     </Button>
@@ -89,7 +105,10 @@ export function Navigation() {
                     </Button>
                   </Link>
                   <Link href="/profile" onClick={closeSheet}>
-                    <Button variant="ghost" className="w-full justify-start hover:bg-blue-50">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start hover:bg-blue-50"
+                    >
                       <User className="h-4 w-4 mr-3" />
                       Profile
                     </Button>
@@ -109,5 +128,5 @@ export function Navigation() {
         </div>
       </div>
     </nav>
-  )
+  );
 }

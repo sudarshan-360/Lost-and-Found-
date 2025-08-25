@@ -1,58 +1,58 @@
-"use client"
+"use client";
 
-import { createClient } from "@/lib/supabase/client"
-import { Navigation } from "@/components/navigation"
-import { ProfileHeader } from "@/components/profile-header"
-import { UserPosts } from "@/components/user-posts"
-import { EditProfileDialog } from "@/components/edit-profile-dialog"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Settings } from "lucide-react"
-import { useEffect, useState } from "react"
-import { redirect } from "next/navigation"
+import { createClient } from "@/lib/supabase/client";
+import { Navigation } from "@/components/navigation";
+import { ProfileHeader } from "@/components/profile-header";
+import { UserPosts } from "@/components/user-posts";
+import { EditProfileDialog } from "@/components/edit-profile-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 
 interface Profile {
-  id: string
-  full_name: string
-  email: string
-  phone: string | null
-  created_at: string
-  updated_at: string
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 interface Post {
-  id: string
-  title: string
-  description: string
-  category: string
-  type: "lost" | "found"
-  location: string
-  date_lost_found: string
-  image_url: string | null
-  status: string
-  created_at: string
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  type: "lost" | "found";
+  location: string;
+  date_lost_found: string;
+  image_url: string | null;
+  status: string;
+  created_at: string;
 }
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<Profile | null>(null)
-  const [posts, setPosts] = useState<Post[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [showEditDialog, setShowEditDialog] = useState(false)
-  const supabase = createClient()
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const supabase = createClient();
 
   useEffect(() => {
-    fetchProfileData()
-  }, [])
+    fetchProfileData();
+  }, []);
 
   const fetchProfileData = async () => {
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser()
+      } = await supabase.auth.getUser();
       if (!user) {
-        redirect("/auth/login")
-        return
+        redirect("/auth/login");
+        return;
       }
 
       // Fetch profile
@@ -60,31 +60,34 @@ export default function ProfilePage() {
         .from("profiles")
         .select("*")
         .eq("id", user.id)
-        .single()
+        .single();
 
-      if (profileError) throw profileError
-      setProfile(profileData)
+      if (profileError) throw profileError;
+      setProfile(profileData);
 
       // Fetch user's posts
       const { data: postsData, error: postsError } = await supabase
         .from("posts")
         .select("*")
         .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
+        .order("created_at", { ascending: false });
 
-      if (postsError) throw postsError
-      setPosts(postsData || [])
-    } catch (error) {
-      console.error("Error fetching profile data:", error)
+      if (postsError) throw postsError;
+      setPosts(postsData || []);
+    } catch (error: unknown) {
+      console.error(
+        "Error fetching profile data:",
+        error instanceof Error ? error.message : JSON.stringify(error)
+      );
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleProfileUpdate = (updatedProfile: Profile) => {
-    setProfile(updatedProfile)
-    setShowEditDialog(false)
-  }
+    setProfile(updatedProfile);
+    setShowEditDialog(false);
+  };
 
   if (isLoading) {
     return (
@@ -97,7 +100,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (!profile) {
@@ -112,11 +115,11 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
-    )
+    );
   }
 
-  const activePosts = posts.filter((post) => post.status === "active")
-  const resolvedPosts = posts.filter((post) => post.status === "resolved")
+  const activePosts = posts.filter((post) => post.status === "active");
+  const resolvedPosts = posts.filter((post) => post.status === "resolved");
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -136,8 +139,12 @@ export default function ProfilePage() {
         {/* Profile Content */}
         <Tabs defaultValue="active" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="active">Active Posts ({activePosts.length})</TabsTrigger>
-            <TabsTrigger value="resolved">Resolved Posts ({resolvedPosts.length})</TabsTrigger>
+            <TabsTrigger value="active">
+              Active Posts ({activePosts.length})
+            </TabsTrigger>
+            <TabsTrigger value="resolved">
+              Resolved Posts ({resolvedPosts.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="active" className="mt-6">
@@ -145,7 +152,11 @@ export default function ProfilePage() {
           </TabsContent>
 
           <TabsContent value="resolved" className="mt-6">
-            <UserPosts posts={resolvedPosts} onPostUpdate={fetchProfileData} showResolvedActions={false} />
+            <UserPosts
+              posts={resolvedPosts}
+              onPostUpdate={fetchProfileData}
+              showResolvedActions={false}
+            />
           </TabsContent>
         </Tabs>
       </div>
@@ -158,5 +169,5 @@ export default function ProfilePage() {
         onProfileUpdate={handleProfileUpdate}
       />
     </div>
-  )
+  );
 }

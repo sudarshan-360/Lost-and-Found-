@@ -1,35 +1,42 @@
-"use client"
+"use client";
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { MapPin, Calendar, MessageCircle, Phone, Mail } from "lucide-react"
-import { format } from "date-fns"
-import Link from "next/link"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
+import { MapPin, Calendar, MessageCircle, Phone, Mail } from "lucide-react";
+import { format } from "date-fns";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client"; // Import createClient
 
 interface Post {
-  id: string
-  title: string
-  description: string
-  category: string
-  type: "lost" | "found"
-  location: string
-  date_lost_found: string
-  contact_info: string | null
-  image_url: string | null
-  status: string
-  created_at: string
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  type: "lost" | "found";
+  location: string;
+  date_lost_found: string;
+  contact_info: string | null;
+  image_url: string | null;
+  status: string;
+  created_at: string;
   profiles: {
-    full_name: string
-    email: string
-  }
+    full_name: string;
+    email: string;
+  };
 }
 
 interface PostCardProps {
-  post: Post
+  post: Post;
+  currentUser: { id: string } | null; // Add currentUser to props
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, currentUser }: PostCardProps) {
   const categoryColors = {
     electronics: "bg-blue-100 text-blue-800",
     clothing: "bg-purple-100 text-purple-800",
@@ -37,12 +44,36 @@ export function PostCard({ post }: PostCardProps) {
     accessories: "bg-yellow-100 text-yellow-800",
     documents: "bg-red-100 text-red-800",
     other: "bg-gray-100 text-gray-800",
-  }
+  };
 
   const typeColors = {
     lost: "bg-red-500",
     found: "bg-green-500",
-  }
+  };
+
+  const supabase = createClient(); // Initialize Supabase client
+
+  const handleMarkAsResolved = async () => {
+    if (!currentUser || currentUser.id !== post.user_id) {
+      console.error("User not authorized to mark this post as resolved.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("posts")
+        .update({ status: "resolved" })
+        .eq("id", post.id);
+
+      if (error) throw error;
+      alert("Post marked as resolved!"); // Simple alert for now
+      // TODO: Implement a more sophisticated notification system (e.g., toast)
+      // You might also want to trigger a re-fetch of posts in the parent component
+    } catch (error) {
+      console.error("Error marking post as resolved:", error);
+      alert("Failed to mark post as resolved.");
+    }
+  };
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 hover:-translate-y-1">
@@ -54,8 +85,15 @@ export function PostCard({ post }: PostCardProps) {
             alt={post.title}
             className="w-full h-full object-cover transition-transform duration-200 hover:scale-105"
           />
-          <div className="absolute top-3 left-3">
-            <Badge className={`${typeColors[post.type]} text-white shadow-sm`}>{post.type.toUpperCase()}</Badge>
+          <div className="absolute top-3 left-3 flex gap-2">
+            <Badge className={`${typeColors[post.type]} text-white shadow-sm`}>
+              {post.type.toUpperCase()}
+            </Badge>
+            {post.status === "resolved" && (
+              <Badge className="bg-gray-500 text-white shadow-sm">
+                Resolved
+              </Badge>
+            )}
           </div>
         </div>
       )}
@@ -67,7 +105,18 @@ export function PostCard({ post }: PostCardProps) {
               {post.title}
             </h3>
             {!post.image_url && (
-              <Badge className={`${typeColors[post.type]} text-white mb-2 shadow-sm`}>{post.type.toUpperCase()}</Badge>
+              <div className="flex gap-2 mb-2">
+                <Badge
+                  className={`${typeColors[post.type]} text-white shadow-sm`}
+                >
+                  {post.type.toUpperCase()}
+                </Badge>
+                {post.status === "resolved" && (
+                  <Badge className="bg-gray-500 text-white shadow-sm">
+                    Resolved
+                  </Badge>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -75,7 +124,9 @@ export function PostCard({ post }: PostCardProps) {
         <div className="flex items-center gap-2">
           <Badge
             variant="secondary"
-            className={`${categoryColors[post.category as keyof typeof categoryColors]} shadow-sm`}
+            className={`${
+              categoryColors[post.category as keyof typeof categoryColors]
+            } shadow-sm`}
           >
             {post.category}
           </Badge>
@@ -83,7 +134,9 @@ export function PostCard({ post }: PostCardProps) {
       </CardHeader>
 
       <CardContent className="pt-0">
-        <p className="text-gray-600 text-sm line-clamp-3 mb-4 leading-relaxed">{post.description}</p>
+        <p className="text-gray-600 text-sm line-clamp-3 mb-4 leading-relaxed">
+          {post.description}
+        </p>
 
         <div className="space-y-2 text-sm text-gray-500">
           <div className="flex items-center gap-2">
@@ -92,18 +145,34 @@ export function PostCard({ post }: PostCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-blue-500" />
-            <span>{format(new Date(post.date_lost_found), "MMM dd, yyyy")}</span>
+            <span>
+              {format(new Date(post.date_lost_found), "MMM dd, yyyy")}
+            </span>
           </div>
         </div>
 
         <div className="mt-3 pt-3 border-t border-gray-100">
           <p className="text-xs text-gray-500">
-            Posted by {post.profiles.full_name} • {format(new Date(post.created_at), "MMM dd")}
+            Posted by {post.profiles.full_name} •{" "}
+            {format(new Date(post.created_at), "MMM dd")}
           </p>
         </div>
       </CardContent>
 
       <CardFooter className="pt-0 flex gap-2">
+        {currentUser &&
+          currentUser.id === post.user_id &&
+          post.status === "active" && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleMarkAsResolved}
+              className="flex-1 bg-green-500 hover:bg-green-600 text-white"
+            >
+              Mark as Resolved
+            </Button>
+          )}
+
         <Link href={`/chat/${post.id}`} className="flex-1">
           <Button
             variant="outline"
@@ -115,11 +184,30 @@ export function PostCard({ post }: PostCardProps) {
           </Button>
         </Link>
         {post.contact_info && (
-          <Button variant="outline" size="sm" className="hover:bg-gray-50 transition-colors bg-transparent">
-            {post.contact_info.includes("@") ? <Mail className="h-4 w-4" /> : <Phone className="h-4 w-4" />}
-          </Button>
+          <a
+            href={
+              post.contact_info.includes("@")
+                ? `mailto:${post.contact_info}`
+                : `tel:${post.contact_info}`
+            }
+            className="flex-1"
+          >
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full hover:bg-gray-50 transition-colors bg-transparent"
+            >
+              {post.contact_info.includes("@") ? (
+                <Mail className="h-4 w-4" />
+              ) : (
+                <Phone className="h-4 w-4" />
+              )}
+              <span className="sr-only">Contact</span>{" "}
+              {/* Add screen reader text */}
+            </Button>
+          </a>
         )}
       </CardFooter>
     </Card>
-  )
+  );
 }
