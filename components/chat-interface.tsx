@@ -5,12 +5,9 @@ import type React from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
-import { format } from "date-fns";
-import { Paperclip, X } from "lucide-react"; // Import Paperclip and X icons
+import { Paperclip, X } from "lucide-react";
+import { ChatBox } from "@/components/ChatBox";
 
 interface Message {
   id: string;
@@ -64,12 +61,10 @@ export function ChatInterface({
   otherProfile,
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null); // Ref for hidden file input
   const supabase = createClient();
 
@@ -81,12 +76,15 @@ export function ChatInterface({
 
   useEffect(() => {
     fetchMessages();
-    subscribeToMessages();
+    
+    // Set up real-time subscription and store the cleanup function
+    const cleanupSubscription = subscribeToMessages();
+    
+    // Return cleanup function to properly unsubscribe when component unmounts or chat.id changes
+    return () => {
+      cleanupSubscription();
+    };
   }, [chat.id]);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
 
   const fetchMessages = async () => {
     try {
@@ -118,6 +116,8 @@ export function ChatInterface({
   };
 
   const subscribeToMessages = () => {
+    console.log(`Subscribing to chat-${chat.id}`);
+    
     const channel = supabase
       .channel(`chat-${chat.id}`)
       .on(
@@ -129,25 +129,45 @@ export function ChatInterface({
           filter: `chat_id=eq.${chat.id}`,
         },
         async (payload) => {
+          console.log("Received new message:", payload);
+          
           const newMessageData = payload.new as Message;
-          // Determine the sender's full name for the new message
-          const senderFullName =
-            newMessageData.sender_id === currentUser.id
-              ? currentUser.full_name || "You"
-              : otherProfile.full_name;
-
+          
+          // Fetch the sender's profile if needed
+          let senderFullName = "";
+          
+          if (newMessageData.sender_id === currentUser.id) {
+            senderFullName = currentUser.full_name || "You";
+          } else {
+            senderFullName = otherProfile.full_name;
+          }
+          
           // Add profiles object to the new message data
           const messageWithProfile: Message = {
             ...newMessageData,
             profiles: { full_name: senderFullName },
           };
-
-          setMessages((prev) => [...prev, messageWithProfile]);
+          
+          console.log("Adding new message to state:", messageWithProfile);
+          
+          // Use a callback to ensure we're working with the latest state
+          setMessages((prevMessages) => {
+            // Check if message already exists to prevent duplicates
+            const messageExists = prevMessages.some(msg => msg.id === newMessageData.id);
+            if (messageExists) {
+              console.log("Message already exists, not adding duplicate");
+              return prevMessages;
+            }
+            return [...prevMessages, messageWithProfile];
+          });
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log(`Subscription status for chat-${chat.id}:`, status);
+      });
 
     return () => {
+      console.log(`Unsubscribing from chat-${chat.id}`);
       supabase.removeChannel(channel);
     };
   };
@@ -164,9 +184,11 @@ export function ChatInterface({
     }
   };
 
-  const sendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim() || isSending) return;
+
+
+  // Handle sending a message
+  const handleSendMessage = async (content: string) => {
+    if (!content.trim() || isSending) return;
 
     setIsSending(true);
     try {
@@ -179,22 +201,40 @@ export function ChatInterface({
         );
       }
 
+      // Create the message object
+      const newMessage = {
+        chat_id: chat.id,
+        sender_id: currentUser.id,
+        content: content.trim(),
+        image_url: imageUrl,
+      };
+
+      console.log("Sending new message:", newMessage);
+
       const { data, error } = await supabase
         .from("messages")
-        .insert({
-          chat_id: chat.id,
-          sender_id: currentUser.id,
-          content: newMessage.trim(),
-          image_url: imageUrl,
-        })
+        .insert(newMessage)
         .select()
-        .single(); // Select the inserted data
+        .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Error inserting message:", error);
+        throw error;
+      }
 
-      // Removed optimistic update, relying on real-time subscription to add the new message to the state
+      console.log("Message sent successfully:", data);
 
-      setNewMessage("");
+      // Manually add the message to the UI for immediate feedback
+      // This ensures the message appears even if the real-time subscription fails
+      if (data) {
+        const messageWithProfile: Message = {
+          ...data,
+          profiles: { full_name: currentUser.full_name || "You" },
+        };
+        
+        setMessages((prev) => [...prev, messageWithProfile]);
+      }
+
       setSelectedImage(null);
       setImagePreviewUrl(null);
     } catch (error: unknown) {
@@ -207,100 +247,27 @@ export function ChatInterface({
     }
   };
 
-  const scrollToBottom = () => {
-    if (scrollAreaRef.current) {
-      const scrollContainer = scrollAreaRef.current.querySelector(
-        "[data-radix-scroll-area-viewport]"
-      );
-      if (scrollContainer) {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-      }
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <Card className="h-[600px]">
-        <CardContent className="flex items-center justify-center h-full">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading messages...</p>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
-    <Card className="h-[600px] flex flex-col">
-      <CardHeader className="pb-3">
+    <Card className="h-[600px] flex flex-col dark:bg-card dark:text-foreground dark:border-border">
+      <CardHeader className="pb-3 border-b dark:border-border">
         <CardTitle className="text-lg">Chat about: {post.title}</CardTitle>
-        <p className="text-sm text-gray-600">Chatting with {otherUserName}</p>
+        <p className="text-sm text-gray-600 dark:text-muted-foreground">
+          Chatting with {otherUserName}
+        </p>
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col p-0">
-        {/* Messages */}
-        <ScrollArea ref={scrollAreaRef} className="flex-1 px-6">
-          <div className="space-y-4 py-4">
-            {messages.length === 0 ? (
-              <div className="text-center text-gray-500 py-8">
-                <p>No messages yet. Start the conversation!</p>
-              </div>
-            ) : (
-              messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`flex ${
-                    message.sender_id === currentUser.id
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
-                >
-                  <div
-                    className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      message.sender_id === currentUser.id
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100 text-gray-900"
-                    }`}
-                  >
-                    {message.image_url && (
-                      <img
-                        src={message.image_url}
-                        alt="Chat attachment"
-                        className="rounded-md mb-2 max-w-full h-auto"
-                        style={{ maxHeight: "200px" }} // Limit image height
-                      />
-                    )}
-                    {message.content && (
-                      <p className="text-sm break-words">{message.content}</p>
-                    )}
-                    <p
-                      className={`text-xs mt-1 ${
-                        message.sender_id === currentUser.id
-                          ? "text-blue-100"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      {format(new Date(message.created_at), "MMM dd, HH:mm")}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </ScrollArea>
-
-        {/* Message Input */}
-        <div className="border-t border-gray-200 p-4">
-          {imagePreviewUrl && (
-            <div className="relative mb-4 p-2 border rounded-lg bg-gray-50 flex items-center justify-between">
+      <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+        {/* Image preview */}
+        {imagePreviewUrl && (
+          <div className="p-4 border-b border-gray-200 flex-shrink-0 dark:border-border">
+            <div className="relative p-2 border rounded-lg bg-gray-50 flex items-center justify-between dark:bg-muted dark:border-border">
               <div className="flex items-center gap-2">
                 <img
                   src={imagePreviewUrl}
                   alt="Preview"
                   className="h-16 w-16 object-cover rounded-md"
                 />
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-gray-700 dark:text-foreground">
                   {selectedImage?.name}
                 </span>
               </div>
@@ -312,47 +279,49 @@ export function ChatInterface({
                   setImagePreviewUrl(null);
                   if (fileInputRef.current) fileInputRef.current.value = "";
                 }}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 dark:text-muted-foreground dark:hover:text-foreground"
               >
                 <X className="h-4 w-4" />
                 <span className="sr-only">Remove image</span>
               </Button>
             </div>
-          )}
-          <form onSubmit={sendMessage} className="flex items-center gap-2">
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleImageSelect}
-              disabled={isSending}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isSending}
-              className="text-gray-500 hover:text-blue-600"
-            >
-              <Paperclip className="h-4 w-4" />
-              <span className="sr-only">Attach image</span>
-            </Button>
-            <Input
-              placeholder="Type your message..."
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              disabled={isSending}
-              className="flex-1"
-            />
-            <Button
-              type="submit"
-              disabled={isSending || (!newMessage.trim() && !selectedImage)}
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </form>
+          </div>
+        )}
+        
+        {/* ChatBox component */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <ChatBox
+            messages={messages}
+            currentUserId={currentUser.id}
+            onSendMessage={handleSendMessage}
+            isLoading={isLoading}
+            isSending={isSending}
+          />
+        </div>
+        
+        {/* Hidden file input */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          accept="image/*"
+          style={{ display: "none" }}
+          onChange={handleImageSelect}
+          disabled={isSending}
+        />
+        
+        {/* Attach button */}
+        <div className="absolute bottom-4 left-4 z-10">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isSending}
+            className="bg-white text-gray-500 hover:text-blue-600 dark:bg-gray-800 dark:text-muted-foreground dark:hover:text-primary rounded-full shadow-md"
+          >
+            <Paperclip className="h-4 w-4" />
+            <span className="sr-only">Attach image</span>
+          </Button>
         </div>
       </CardContent>
     </Card>
