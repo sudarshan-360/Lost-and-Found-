@@ -24,6 +24,7 @@ interface Post {
   contact_info: string | null;
   image_url: string | null;
   status: string;
+  user_id: string; // Add user_id to the Post interface
   created_at: string;
   profiles: {
     full_name: string;
@@ -38,17 +39,20 @@ interface PostCardProps {
 
 export function PostCard({ post, currentUser }: PostCardProps) {
   const categoryColors = {
-    electronics: "bg-blue-100 text-blue-800",
-    clothing: "bg-purple-100 text-purple-800",
-    books: "bg-green-100 text-green-800",
-    accessories: "bg-yellow-100 text-yellow-800",
-    documents: "bg-red-100 text-red-800",
-    other: "bg-gray-100 text-gray-800",
+    electronics:
+      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+    clothing:
+      "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
+    books: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+    accessories:
+      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+    documents: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+    other: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200",
   };
 
   const typeColors = {
-    lost: "bg-red-500",
-    found: "bg-green-500",
+    lost: "bg-red-500 dark:bg-red-700",
+    found: "bg-green-500 dark:bg-green-700",
   };
 
   const supabase = createClient(); // Initialize Supabase client
@@ -90,7 +94,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
               {post.type.toUpperCase()}
             </Badge>
             {post.status === "resolved" && (
-              <Badge className="bg-gray-500 text-white shadow-sm">
+              <Badge className="bg-gray-500 text-white shadow-sm dark:bg-gray-700">
                 Resolved
               </Badge>
             )}
@@ -101,7 +105,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 mb-2 hover:text-blue-600 transition-colors">
+            <h3 className="font-semibold text-lg text-gray-900 line-clamp-2 mb-2 hover:text-blue-600 transition-colors dark:text-gray-100 dark:hover:text-blue-400">
               {post.title}
             </h3>
             {!post.image_url && (
@@ -112,7 +116,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
                   {post.type.toUpperCase()}
                 </Badge>
                 {post.status === "resolved" && (
-                  <Badge className="bg-gray-500 text-white shadow-sm">
+                  <Badge className="bg-gray-500 text-white shadow-sm dark:bg-gray-700">
                     Resolved
                   </Badge>
                 )}
@@ -126,7 +130,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
             variant="secondary"
             className={`${
               categoryColors[post.category as keyof typeof categoryColors]
-            } shadow-sm`}
+            } shadow-sm dark:bg-opacity-20 dark:text-foreground`}
           >
             {post.category}
           </Badge>
@@ -134,25 +138,25 @@ export function PostCard({ post, currentUser }: PostCardProps) {
       </CardHeader>
 
       <CardContent className="pt-0">
-        <p className="text-gray-600 text-sm line-clamp-3 mb-4 leading-relaxed">
+        <p className="text-gray-600 text-sm line-clamp-3 mb-4 leading-relaxed dark:text-gray-300">
           {post.description}
         </p>
 
-        <div className="space-y-2 text-sm text-gray-500">
+        <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-blue-500" />
+            <MapPin className="h-4 w-4 text-blue-500 dark:text-blue-400" />
             <span>{post.location}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-blue-500" />
+            <Calendar className="h-4 w-4 text-blue-500 dark:text-blue-400" />
             <span>
               {format(new Date(post.date_lost_found), "MMM dd, yyyy")}
             </span>
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-gray-100">
-          <p className="text-xs text-gray-500">
+        <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+          <p className="text-xs text-gray-500 whitespace-nowrap overflow-hidden text-ellipsis dark:text-gray-400">
             Posted by {post.profiles.full_name} •{" "}
             {format(new Date(post.created_at), "MMM dd")}
           </p>
@@ -167,7 +171,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
               variant="secondary"
               size="sm"
               onClick={handleMarkAsResolved}
-              className="flex-1 bg-green-500 hover:bg-green-600 text-white"
+              className="flex-1 bg-green-500 hover:bg-green-600 text-white dark:bg-green-700 dark:hover:bg-green-800"
             >
               Mark as Resolved
             </Button>
@@ -177,7 +181,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
           <Button
             variant="outline"
             size="sm"
-            className="w-full bg-transparent hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-colors"
+            className="w-full bg-transparent hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-colors dark:hover:bg-gray-700 dark:text-gray-200 dark:hover:text-blue-400 dark:border-gray-700"
           >
             <MessageCircle className="h-4 w-4 mr-2" />
             Chat
@@ -195,7 +199,7 @@ export function PostCard({ post, currentUser }: PostCardProps) {
             <Button
               variant="outline"
               size="sm"
-              className="w-full hover:bg-gray-50 transition-colors bg-transparent"
+              className="w-full hover:bg-gray-50 transition-colors bg-transparent dark:hover:bg-gray-700 dark:text-gray-200 dark:hover:text-blue-400 dark:border-gray-700"
             >
               {post.contact_info.includes("@") ? (
                 <Mail className="h-4 w-4" />

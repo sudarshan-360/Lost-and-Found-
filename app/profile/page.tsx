@@ -91,12 +91,14 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-background">
         <Navigation />
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading profile...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto dark:border-primary" />
+            <p className="mt-2 text-gray-600 dark:text-muted-foreground">
+              Loading profile...
+            </p>
           </div>
         </div>
       </div>
@@ -105,12 +107,14 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-background">
         <Navigation />
         <div className="max-w-4xl mx-auto p-6">
           <Card>
             <CardContent className="text-center py-12">
-              <p className="text-red-600">Error loading profile</p>
+              <p className="text-red-600 dark:text-destructive-foreground">
+                Error loading profile
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -122,7 +126,7 @@ export default function ProfilePage() {
   const resolvedPosts = posts.filter((post) => post.status === "resolved");
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-background">
       <Navigation />
       <div className="max-w-6xl mx-auto p-6">
         {/* Profile Header */}
@@ -138,11 +142,17 @@ export default function ProfilePage() {
 
         {/* Profile Content */}
         <Tabs defaultValue="active" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="active">
+          <TabsList className="grid w-full grid-cols-2 dark:bg-muted dark:text-muted-foreground dark:border-border">
+            <TabsTrigger
+              value="active"
+              className="dark:text-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+            >
               Active Posts ({activePosts.length})
             </TabsTrigger>
-            <TabsTrigger value="resolved">
+            <TabsTrigger
+              value="resolved"
+              className="dark:text-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+            >
               Resolved Posts ({resolvedPosts.length})
             </TabsTrigger>
           </TabsList>

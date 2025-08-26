@@ -160,15 +160,15 @@ export default function CreatePostPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-background">
       <Navigation />
       <div className="max-w-2xl mx-auto p-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-gray-900">
+            <CardTitle className="text-2xl font-bold text-gray-900 dark:text-foreground">
               Create New Post
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="dark:text-muted-foreground">
               Help the VIT community by posting about lost or found items
             </CardDescription>
           </CardHeader>
@@ -176,25 +176,42 @@ export default function CreatePostPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Post Type */}
               <div className="space-y-3">
-                <Label className="text-base font-medium">Post Type</Label>
+                <Label className="text-base font-medium dark:text-foreground">
+                  Post Type
+                </Label>
                 <RadioGroup
                   value={type}
                   onValueChange={(value) => setType(value as "lost" | "found")}
+                  className="dark:text-foreground"
                 >
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="lost" id="lost" />
-                    <Label htmlFor="lost">Lost Item</Label>
+                    <RadioGroupItem
+                      value="lost"
+                      id="lost"
+                      className="dark:border-border dark:bg-background dark:data-[state=checked]:bg-primary dark:data-[state=checked]:text-primary-foreground"
+                    />
+                    <Label htmlFor="lost" className="dark:text-foreground">
+                      Lost Item
+                    </Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="found" id="found" />
-                    <Label htmlFor="found">Found Item</Label>
+                    <RadioGroupItem
+                      value="found"
+                      id="found"
+                      className="dark:border-border dark:bg-background dark:data-[state=checked]:bg-primary dark:data-[state=checked]:text-primary-foreground"
+                    />
+                    <Label htmlFor="found" className="dark:text-foreground">
+                      Found Item
+                    </Label>
                   </div>
                 </RadioGroup>
               </div>
 
               {/* Title */}
               <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
+                <Label htmlFor="title" className="dark:text-foreground">
+                  Title
+                </Label>
                 <Input
                   id="title"
                   placeholder={`${
@@ -208,7 +225,9 @@ export default function CreatePostPage() {
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description" className="dark:text-foreground">
+                  Description
+                </Label>
                 <Textarea
                   id="description"
                   placeholder="Provide detailed description including color, brand, distinctive features, etc."
@@ -221,14 +240,20 @@ export default function CreatePostPage() {
 
               {/* Category */}
               <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
+                <Label htmlFor="category" className="dark:text-foreground">
+                  Category
+                </Label>
                 <Select value={category} onValueChange={setCategory} required>
-                  <SelectTrigger>
+                  <SelectTrigger className="dark:bg-input dark:border-border dark:text-foreground dark:placeholder-muted-foreground dark:hover:bg-accent dark:hover:text-accent-foreground dark:focus:ring-ring">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="dark:bg-popover dark:border-border dark:text-foreground">
                     {categories.map((cat) => (
-                      <SelectItem key={cat.value} value={cat.value}>
+                      <SelectItem
+                        key={cat.value}
+                        value={cat.value}
+                        className="dark:text-foreground dark:focus:bg-accent dark:focus:text-accent-foreground"
+                      >
                         {cat.label}
                       </SelectItem>
                     ))}
@@ -238,18 +263,24 @@ export default function CreatePostPage() {
 
               {/* Location */}
               <div className="space-y-2">
-                <Label htmlFor="location">Location</Label>
+                <Label htmlFor="location" className="dark:text-foreground">
+                  Location
+                </Label>
                 <Select
                   value={selectedBuilding}
                   onValueChange={setSelectedBuilding}
                   required
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="dark:bg-input dark:border-border dark:text-foreground dark:placeholder-muted-foreground dark:hover:bg-accent dark:hover:text-accent-foreground dark:focus:ring-ring">
                     <SelectValue placeholder="Select a building or specify" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="dark:bg-popover dark:border-border dark:text-foreground">
                     {vitBuildings.map((building) => (
-                      <SelectItem key={building} value={building}>
+                      <SelectItem
+                        key={building}
+                        value={building}
+                        className="dark:text-foreground dark:focus:bg-accent dark:focus:text-accent-foreground"
+                      >
                         {building}
                       </SelectItem>
                     ))}
@@ -269,14 +300,17 @@ export default function CreatePostPage() {
 
               {/* Date */}
               <div className="space-y-2">
-                <Label>Date {type === "lost" ? "Lost" : "Found"}</Label>
+                <Label className="dark:text-foreground">
+                  Date {type === "lost" ? "Lost" : "Found"}
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !dateLostFound && "text-muted-foreground"
+                        "w-full justify-start text-left font-normal dark:bg-input dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground",
+                        !dateLostFound &&
+                          "text-muted-foreground dark:text-muted-foreground"
                       )}
                     >
                       <CalendarIcon className="mr-2 h-4 w-4" />
@@ -287,12 +321,13 @@ export default function CreatePostPage() {
                       )}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
+                  <PopoverContent className="w-auto p-0 dark:bg-popover dark:border-border">
                     <Calendar
                       mode="single"
                       selected={dateLostFound}
                       onSelect={setDateLostFound}
                       initialFocus
+                      className="dark:bg-background dark:text-foreground dark:border-border"
                     />
                   </PopoverContent>
                 </Popover>
@@ -300,7 +335,9 @@ export default function CreatePostPage() {
 
               {/* Contact Info */}
               <div className="space-y-2">
-                <Label htmlFor="contactInfo">Contact Information</Label>
+                <Label htmlFor="contactInfo" className="dark:text-foreground">
+                  Contact Information
+                </Label>
                 <Input
                   id="contactInfo"
                   placeholder="Phone number or email for contact"
@@ -311,19 +348,21 @@ export default function CreatePostPage() {
 
               {/* Image Upload */}
               <div className="space-y-2">
-                <Label htmlFor="image">Image (Optional)</Label>
+                <Label htmlFor="image" className="dark:text-foreground">
+                  Image (Optional)
+                </Label>
                 <div className="flex items-center justify-center w-full">
                   <label
                     htmlFor="image"
-                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
                   >
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <Upload className="w-8 h-8 mb-4 text-gray-500" />
-                      <p className="mb-2 text-sm text-gray-500">
+                      <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
+                      <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                         <span className="font-semibold">Click to upload</span>{" "}
                         or drag and drop
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-500">
                         PNG, JPG or JPEG (MAX. 5MB)
                       </p>
                     </div>
@@ -358,12 +397,16 @@ export default function CreatePostPage() {
               </div>
 
               {error && (
-                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md dark:bg-destructive/20 dark:text-destructive-foreground dark:border-destructive">
                   {error}
                 </div>
               )}
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="w-full dark:bg-primary dark:hover:bg-primary/90 dark:text-primary-foreground"
+                disabled={isLoading}
+              >
                 {isLoading ? "Creating Post..." : "Create Post"}
               </Button>
             </form>

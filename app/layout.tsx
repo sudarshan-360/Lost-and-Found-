@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { PageTransitionWrapper } from "@/components/page-transition-wrapper";
+import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: "VIT Lost and Found",
@@ -16,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <style>{`
 html {
@@ -26,8 +27,15 @@ html {
 }
         `}</style>
       </head>
-      <body>
-        <PageTransitionWrapper>{children}</PageTransitionWrapper>
+      <body className="min-h-screen">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <PageTransitionWrapper>{children}</PageTransitionWrapper>
+        </ThemeProvider>
       </body>
     </html>
   );

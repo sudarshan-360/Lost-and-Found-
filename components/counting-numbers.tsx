@@ -36,7 +36,7 @@ export function CountingNumbers({
 
   return (
     <span ref={ref} className="relative inline-block">
-      <motion.span>
+      <motion.span className="dark:text-gray-100">
         {prefix}
         {roundedValue.get()}
         {suffix}
@@ -51,7 +51,7 @@ export function CountingNumbers({
           repeatType: "reverse",
           ease: "easeOut",
         }}
-        className="absolute inset-0 bg-blue-400 rounded-full -z-10 blur-md opacity-0"
+        className="absolute inset-0 bg-blue-400 rounded-full -z-10 blur-md opacity-0 dark:bg-blue-600"
       />
     </span>
   );

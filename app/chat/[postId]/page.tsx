@@ -247,7 +247,10 @@ export default function ChatPage() {
       }
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
-      console.error("Error initializing chat:", error); // Added detailed logging
+      console.error(
+        "Error initializing chat:",
+        error instanceof Error ? error.message : JSON.stringify(error)
+      ); // Updated detailed logging
     } finally {
       setIsLoading(false);
     }
@@ -255,10 +258,10 @@ export default function ChatPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 dark:bg-gray-900">
         <Navigation />
-        <Loader2 className="h-12 w-12 text-blue-600 animate-spin mb-4" />
-        <p className="text-gray-600">Loading chat...</p>
+        <Loader2 className="h-12 w-12 text-blue-600 animate-spin mb-4 dark:text-blue-400" />
+        <p className="text-gray-600 dark:text-gray-300">Loading chat...</p>
       </div>
     );
   }
@@ -266,14 +269,14 @@ export default function ChatPage() {
   // Display chat list if availableChats are populated for the post owner
   if (availableChats && availableChats.length > 0 && currentUser) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 dark:bg-gray-900">
         <Navigation />
-        <Card className="w-full max-w-md p-6 border-2 border-blue-200 shadow-xl rounded-xl bg-white/70 backdrop-blur-md">
-          <CardHeader className="pb-4 border-b border-gray-200 mb-4">
-            <CardTitle className="text-3xl font-bold text-gray-900">
+        <Card className="w-full max-w-md p-6 border-2 border-blue-200 shadow-xl rounded-xl bg-white/70 backdrop-blur-md dark:bg-gray-800/70 dark:border-gray-700">
+          <CardHeader className="pb-4 border-b border-gray-200 mb-4 dark:border-gray-700">
+            <CardTitle className="text-3xl font-bold text-gray-900 dark:text-gray-100">
               Select a Conversation
             </CardTitle>
-            <CardDescription className="text-lg text-gray-600 mt-2">
+            <CardDescription className="text-lg text-gray-600 mt-2 dark:text-gray-400">
               You have multiple active chats for this post. Please choose one to
               continue.
             </CardDescription>
@@ -287,12 +290,12 @@ export default function ChatPage() {
                 >
                   <Button
                     variant="outline"
-                    className="w-full justify-between items-center py-3 px-4 text-base rounded-lg shadow-sm hover:shadow-md hover:bg-blue-50 transition-all duration-200 ease-out border-blue-300"
+                    className="w-full justify-between items-center py-3 px-4 text-base rounded-lg shadow-sm hover:shadow-md hover:bg-blue-50 transition-all duration-200 ease-out border-blue-300 dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600 dark:text-gray-100"
                   >
-                    <span className="font-medium text-gray-800">
+                    <span className="font-medium text-gray-800 dark:text-gray-100">
                       Chat with {chatItem.otherParticipantName}
                     </span>
-                    <ArrowRight className="h-5 w-5 text-blue-600" />
+                    <ArrowRight className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </Button>
                 </Link>
               ))}
@@ -301,7 +304,7 @@ export default function ChatPage() {
               <Link href="/feed">
                 <Button
                   variant="secondary"
-                  className="w-full text-base py-3 px-4 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 shadow-md hover:shadow-lg transition-all duration-200 ease-out"
+                  className="w-full text-base py-3 px-4 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 shadow-md hover:shadow-lg transition-all duration-200 ease-out dark:bg-blue-800 dark:hover:bg-blue-700 dark:text-blue-200"
                 >
                   Back to Feed
                 </Button>
@@ -315,13 +318,18 @@ export default function ChatPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 dark:bg-gray-900">
         <Navigation />
-        <MessageCircleOff className="h-12 w-12 text-red-500 mb-4" />
-        <p className="text-red-600 font-medium text-center">{error}</p>
+        <MessageCircleOff className="h-12 w-12 text-red-500 mb-4 dark:text-red-400" />
+        <p className="text-red-600 font-medium text-center dark:text-red-400">
+          {error}
+        </p>
         <div className="mt-6">
           <Link href="/feed">
-            <Button variant="secondary" className="w-full">
+            <Button
+              variant="secondary"
+              className="w-full dark:bg-blue-800 dark:hover:bg-blue-700 dark:text-blue-200"
+            >
               Back to Feed
             </Button>
           </Link>
@@ -335,13 +343,17 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Navigation />
       <div className="max-w-6xl mx-auto p-6">
         <div className="mb-6">
           <Link href="/feed">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+            <Button
+              variant="outline"
+              size="sm"
+              className="dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2 dark:text-gray-400" />
               Back to Feed
             </Button>
           </Link>

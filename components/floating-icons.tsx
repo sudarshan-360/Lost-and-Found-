@@ -66,7 +66,10 @@ const FloatingIcon = React.memo(
           pointerEvents: "none",
         }}
       >
-        <Icon size={size} className="text-blue-500 opacity-20" />
+        <Icon
+          size={size}
+          className="text-blue-500 opacity-20 dark:text-blue-300 dark:opacity-10"
+        />
       </motion.div>
     );
   }

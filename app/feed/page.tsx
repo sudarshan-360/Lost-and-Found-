@@ -171,12 +171,14 @@ export default function FeedPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <Navigation />
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="mt-4 text-gray-600 text-lg">Loading posts...</p>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto dark:border-blue-400"></div>
+            <p className="mt-4 text-gray-600 text-lg dark:text-gray-300">
+              Loading posts...
+            </p>
           </div>
         </div>
       </div>
@@ -184,12 +186,12 @@ export default function FeedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Navigation />
 
       <div className="max-w-7xl mx-auto p-4 sm:p-6">
         {welcomeMessage && (
-          <div className="mb-6 p-4 bg-green-100 border border-green-200 text-green-800 rounded-md">
+          <div className="mb-6 p-4 bg-green-100 border border-green-200 text-green-800 rounded-md dark:bg-green-900 dark:border-green-700 dark:text-green-200">
             <p className="font-medium">{welcomeMessage}</p>
           </div>
         )}
@@ -197,20 +199,20 @@ export default function FeedPage() {
         <div className="mb-6 space-y-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 dark:text-gray-500" />
               <Input
                 placeholder="Search posts by title, description, or location..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-12 text-base"
+                className="pl-10 h-12 text-base dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700 dark:placeholder-gray-500"
               />
             </div>
             <Button
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 h-12 px-6 hover:bg-blue-50 hover:border-blue-200"
+              className="flex items-center gap-2 h-12 px-6 hover:bg-blue-50 hover:border-blue-200 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:text-gray-200"
             >
-              <Filter className="h-4 w-4" />
+              <Filter className="h-4 w-4 dark:text-gray-400" />
               Filters
             </Button>
           </div>
@@ -227,28 +229,34 @@ export default function FeedPage() {
         filters.location ||
         filters.dateRange !== "all" ? (
           <div className="mb-6">
-            <p className="text-gray-600 text-lg">
+            <p className="text-gray-600 text-lg dark:text-gray-300">
               Showing{" "}
-              <span className="font-semibold text-blue-600">
+              <span className="font-semibold text-blue-600 dark:text-blue-400">
                 {activePosts.length + resolvedPosts.length}
               </span>{" "}
-              of <span className="font-semibold">{posts.length}</span> posts
+              of{" "}
+              <span className="font-semibold dark:text-gray-100">
+                {posts.length}
+              </span>{" "}
+              posts
               {searchQuery && ` for "${searchQuery}"`}
             </p>
           </div>
         ) : null}
 
         {/* Active Posts Section */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Active Posts</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4 dark:text-gray-100">
+          Active Posts
+        </h2>
         {activePosts.length === 0 ? (
           <div className="text-center py-16">
-            <div className="text-gray-400 mb-6">
+            <div className="text-gray-400 mb-6 dark:text-gray-500">
               <Search className="h-16 w-16 mx-auto" />
             </div>
-            <h3 className="text-2xl font-medium text-gray-900 mb-4">
+            <h3 className="text-2xl font-medium text-gray-900 mb-4 dark:text-gray-100">
               No active posts found
             </h3>
-            <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto">
+            <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto dark:text-gray-300">
               {searchQuery ||
               filters.type !== "all" ||
               filters.category !== "all"
@@ -259,7 +267,10 @@ export default function FeedPage() {
               filters.type === "all" &&
               filters.category === "all" && (
                 <Link href="/create-post">
-                  <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
+                  <Button
+                    size="lg"
+                    className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+                  >
                     Post an item
                   </Button>
                 </Link>
@@ -274,11 +285,11 @@ export default function FeedPage() {
         )}
 
         {/* Resolved Posts Section */}
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+        <h2 className="text-2xl font-bold text-gray-900 mb-4 dark:text-gray-100">
           Resolved Posts
         </h2>
         {resolvedPosts.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             <p>No resolved posts found.</p>
           </div>
         ) : (

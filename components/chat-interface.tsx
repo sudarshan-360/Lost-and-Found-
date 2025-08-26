@@ -129,23 +129,20 @@ export function ChatInterface({
           filter: `chat_id=eq.${chat.id}`,
         },
         async (payload) => {
-          // Fetch the complete message with profile data
-          const { data, error } = await supabase
-            .from("messages")
-            .select(
-              `
-              *,
-              profiles (
-                full_name
-              )
-            `
-            )
-            .eq("id", payload.new.id)
-            .single();
+          const newMessageData = payload.new as Message;
+          // Determine the sender's full name for the new message
+          const senderFullName =
+            newMessageData.sender_id === currentUser.id
+              ? currentUser.full_name || "You"
+              : otherProfile.full_name;
 
-          if (!error && data) {
-            setMessages((prev) => [...prev, data]);
-          }
+          // Add profiles object to the new message data
+          const messageWithProfile: Message = {
+            ...newMessageData,
+            profiles: { full_name: senderFullName },
+          };
+
+          setMessages((prev) => [...prev, messageWithProfile]);
         }
       )
       .subscribe();
@@ -195,13 +192,7 @@ export function ChatInterface({
 
       if (error) throw error;
 
-      // Optimistically add the new message to the state
-      if (data) {
-        setMessages((prev) => [
-          ...prev,
-          { ...data, profiles: { full_name: currentUser.full_name || "You" } }, // Add current user's full_name
-        ]);
-      }
+      // Removed optimistic update, relying on real-time subscription to add the new message to the state
 
       setNewMessage("");
       setSelectedImage(null);

@@ -32,32 +32,32 @@ export function ProfileHeader({ profile, postsCount }: ProfileHeaderProps) {
         <div className="flex items-start gap-6">
           {/* Avatar */}
           <Avatar className="h-20 w-20">
-            <AvatarFallback className="text-xl font-semibold bg-blue-100 text-blue-600">
+            <AvatarFallback className="text-xl font-semibold bg-blue-100 text-blue-600 dark:bg-primary/20 dark:text-primary">
               {initials}
             </AvatarFallback>
           </Avatar>
 
           {/* Profile Info */}
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2 dark:text-foreground">
               {profile.full_name}
             </h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4" />
+                <Mail className="h-4 w-4 dark:text-primary" />
                 <span>{profile.email}</span>
               </div>
 
               {profile.phone && (
                 <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-4 w-4 dark:text-primary" />
                   <span>{profile.phone}</span>
                 </div>
               )}
 
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
+                <Calendar className="h-4 w-4 dark:text-primary" />
                 <span>
                   Joined{" "}
                   {profile.created_at &&
@@ -68,7 +68,7 @@ export function ProfileHeader({ profile, postsCount }: ProfileHeaderProps) {
               </div>
 
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
+                <FileText className="h-4 w-4 dark:text-primary" />
                 <span>{postsCount} posts created</span>
               </div>
             </div>

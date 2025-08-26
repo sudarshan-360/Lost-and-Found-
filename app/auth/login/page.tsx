@@ -1,21 +1,27 @@
-"use client"
-import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { useState } from "react"
+"use client";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useState } from "react";
 
 export default function LoginPage() {
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleGoogleLogin = async () => {
-    const supabase = createClient()
-    setIsLoading(true)
-    setError(null)
+    const supabase = createClient();
+    setIsLoading(true);
+    setError(null);
 
     try {
-      console.log("[v0] Starting Google OAuth login")
-      console.log("[v0] Current origin:", window.location.origin)
+      console.log("[v0] Starting Google OAuth login");
+      console.log("[v0] Current origin:", window.location.origin);
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -26,51 +32,68 @@ export default function LoginPage() {
             prompt: "consent",
           },
         },
-      })
+      });
 
-      console.log("[v0] OAuth response:", { data, error })
+      console.log("[v0] OAuth response:", { data, error });
 
       if (error) {
-        console.error("[v0] OAuth error:", error)
-        throw error
+        console.error("[v0] OAuth error:", error);
+        throw error;
       }
     } catch (error: unknown) {
-      console.error("[v0] Login error:", error)
-      const errorMessage = error instanceof Error ? error.message : "An error occurred"
+      console.error("[v0] Login error:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "An error occurred";
 
       if (errorMessage.includes("Invalid login credentials")) {
-        setError("Google OAuth is not properly configured. Please check your Supabase project settings.")
+        setError(
+          "Google OAuth is not properly configured. Please check your Supabase project settings."
+        );
       } else if (errorMessage.includes("redirect_uri_mismatch")) {
-        setError("Redirect URL mismatch. Please check your Google OAuth configuration.")
+        setError(
+          "Redirect URL mismatch. Please check your Google OAuth configuration."
+        );
       } else {
-        setError(errorMessage)
+        setError(errorMessage);
       }
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4 dark:bg-gray-950">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-900">Welcome Back</CardTitle>
-          <CardDescription className="text-gray-600">Sign in to VIT Lost & Found</CardDescription>
+          <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Welcome Back
+          </CardTitle>
+          <CardDescription className="text-gray-600 dark:text-gray-400">
+            Sign in to VIT Lost & Found
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md border border-red-200">
+              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md border border-red-200 dark:bg-red-900/20 dark:border-red-700 dark:text-red-400">
                 <p className="font-medium">Authentication Error</p>
                 <p>{error}</p>
                 {error.includes("not properly configured") && (
                   <div className="mt-2 text-xs">
                     <p>To fix this:</p>
                     <ol className="list-decimal list-inside mt-1 space-y-1">
-                      <li>Go to your Supabase Dashboard → Authentication → Providers</li>
-                      <li>Enable Google provider and add your Google OAuth credentials</li>
+                      <li>
+                        Go to your Supabase Dashboard → Authentication →
+                        Providers
+                      </li>
+                      <li>
+                        Enable Google provider and add your Google OAuth
+                        credentials
+                      </li>
                       <li>
                         Set redirect URL to:{" "}
-                        <code className="bg-gray-100 px-1 rounded">{window.location.origin}/auth/callback</code>
+                        <code className="bg-gray-100 px-1 rounded dark:bg-gray-700 dark:text-gray-200">
+                          {window.location.origin}/auth/callback
+                        </code>
                       </li>
                     </ol>
                   </div>
@@ -80,7 +103,7 @@ export default function LoginPage() {
 
             <Button
               onClick={handleGoogleLogin}
-              className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300"
+              className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100 dark:border-gray-600"
               disabled={isLoading}
               variant="outline"
             >
@@ -106,11 +129,11 @@ export default function LoginPage() {
             </Button>
           </div>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             By signing in, you agree to our terms of service and privacy policy.
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

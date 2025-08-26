@@ -66,20 +66,20 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4 dark:bg-gray-950">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-900">
+          <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             Join VIT Lost & Found
           </CardTitle>
-          <CardDescription className="text-gray-600">
+          <CardDescription className="text-gray-600 dark:text-gray-400">
             Create your account to start helping the community
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md border border-red-200">
+              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md border border-red-200 dark:bg-red-900/20 dark:border-red-700 dark:text-red-400">
                 <p className="font-medium">Authentication Error</p>
                 <p>{error}</p>
                 {error.includes("not properly configured") && (
@@ -96,7 +96,7 @@ export default function SignUpPage() {
                       </li>
                       <li>
                         Set redirect URL to:{" "}
-                        <code className="bg-gray-100 px-1 rounded">
+                        <code className="bg-gray-100 px-1 rounded dark:bg-gray-700 dark:text-gray-200">
                           {window.location.origin}/auth/callback
                         </code>
                       </li>
@@ -108,7 +108,7 @@ export default function SignUpPage() {
 
             <Button
               onClick={handleGoogleSignUp}
-              className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300"
+              className="w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100 dark:border-gray-600"
               disabled={isLoading}
               variant="outline"
             >
@@ -134,15 +134,15 @@ export default function SignUpPage() {
             </Button>
           </div>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             By signing up, you agree to our terms of service and privacy policy.
           </div>
 
-          <div className="mt-6 text-center text-sm">
+          <div className="mt-6 text-center text-sm dark:text-gray-300">
             Already have an account?{" "}
             <Link
               href="/auth/login"
-              className="text-blue-600 hover:text-blue-500 font-medium"
+              className="text-blue-600 hover:text-blue-500 font-medium dark:text-blue-400 dark:hover:text-blue-300"
             >
               Sign in
             </Link>

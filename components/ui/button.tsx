@@ -13,16 +13,16 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out",
+          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90",
         destructive:
-          "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60 transition-all duration-200 ease-out",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive dark:text-destructive-foreground transition-all duration-200 ease-out dark:hover:bg-destructive/80",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 hover:shadow-md transition-all duration-200 ease-out",
+          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-background dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground hover:shadow-md transition-all duration-200 ease-out",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out",
+          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80 hover:shadow-lg hover:scale-105 transition-all duration-200 ease-out dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/80",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 transition-all duration-200 ease-out",
-        link: "text-primary underline-offset-4 hover:underline transition-all duration-200 ease-out",
+          "hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground transition-all duration-200 ease-out",
+        link: "text-primary underline-offset-4 hover:underline transition-all duration-200 ease-out dark:text-primary dark:hover:text-primary/80",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
